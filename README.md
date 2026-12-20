@@ -140,24 +140,40 @@ expiração, desativar/reativar, isolamento entre usuários, estatísticas
 (total/hoje/série com zeros), rate limit `429`, `/health` e a página
 inicial. O CI do GitHub Actions roda os testes a cada push na `main`.
 
-## Deploy (Render + Neon)
+## Deploy (Vercel + Neon)
 
-A demo roda de graça com o web service da [Render](https://render.com)
-(configurado pelo [`render.yaml`](render.yaml) deste repositório) e o
-PostgreSQL gratuito do [Neon](https://neon.tech):
+A demo roda de graça na [Vercel](https://vercel.com) (plano Hobby, sem
+cartão) com o PostgreSQL gratuito do [Neon](https://neon.tech). A Vercel
+detecta o FastAPI pelo `requirements.txt` e pelo `app` em `app/main.py`,
+rodando a aplicação como função serverless Python — sem build command e
+sem arquivo de configuração extra:
 
 1. Crie um projeto no Neon (região `us-east-1`) e copie a connection
    string do banco.
-2. Na Render, crie um **Blueprint** a partir deste repositório — o
-   `render.yaml` já define build, start, health check e as variáveis
-   (a `SECRET_KEY` é gerada automaticamente).
-3. Quando a Render pedir, cole a connection string do Neon na variável
-   `DATABASE_URL` (ela nunca vai para o código).
-4. Deploy feito: a cada push na `main`, a Render republica sozinha.
+2. Na Vercel, importe este repositório do GitHub (**Add New → Project**)
+   e mantenha as configurações padrão detectadas.
+3. Antes do deploy, configure as variáveis de ambiente no painel da
+   Vercel (**Settings → Environment Variables**):
+   - `DATABASE_URL` — a connection string do Neon;
+   - `SECRET_KEY` — um valor longo e aleatório, usado para assinar os
+     tokens JWT.
+   Nenhum dos dois vai para o código.
+4. Deploy feito: a cada push na `main`, a Vercel republica sozinha.
 
-> ⚠️ No plano gratuito, o serviço **hiberna após ~15 minutos sem uso**.
-> O primeiro acesso depois disso pode demorar cerca de 1 minuto para
-> "acordar" — os seguintes são rápidos.
+> ℹ️ Como a aplicação roda serverless e o banco do Neon hiberna quando
+> fica ocioso, o primeiro acesso depois de um tempo parado pode demorar
+> alguns segundos a mais — os seguintes são rápidos. O engine do
+> SQLAlchemy usa `pool_pre_ping` para reconectar automaticamente.
+
+### Alternativa: Render + Neon
+
+O [`render.yaml`](render.yaml) deste repositório também configura o
+deploy como web service gratuito da [Render](https://render.com) com o
+mesmo banco do Neon: crie um **Blueprint** a partir do repositório e
+cole a connection string na variável `DATABASE_URL` quando a Render
+pedir (a `SECRET_KEY` é gerada automaticamente). No plano gratuito, o
+serviço hiberna após ~15 minutos sem uso e o primeiro acesso pode
+demorar cerca de 1 minuto.
 
 ## Roadmap
 
