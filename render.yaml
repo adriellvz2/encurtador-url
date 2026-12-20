@@ -1,0 +1,24 @@
+# Blueprint da Render — deploy gratuito da demo.
+# Banco: PostgreSQL gratuito do Neon (DATABASE_URL preenchida no painel
+# da Render; nunca commite a string de conexão real aqui).
+services:
+  - type: web
+    name: encurtador-url
+    runtime: python
+    plan: free
+    region: virginia
+    branch: main
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn app.main:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /health
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.12.7
+      - key: SECRET_KEY
+        generateValue: true
+      - key: DATABASE_URL
+        sync: false
+      - key: ACCESS_TOKEN_EXPIRE_MINUTES
+        value: "60"
+      - key: LINK_CREATE_RATE_LIMIT_PER_MINUTE
+        value: "30"

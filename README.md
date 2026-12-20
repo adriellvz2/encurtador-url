@@ -140,6 +140,25 @@ expiração, desativar/reativar, isolamento entre usuários, estatísticas
 (total/hoje/série com zeros), rate limit `429`, `/health` e a página
 inicial. O CI do GitHub Actions roda os testes a cada push na `main`.
 
+## Deploy (Render + Neon)
+
+A demo roda de graça com o web service da [Render](https://render.com)
+(configurado pelo [`render.yaml`](render.yaml) deste repositório) e o
+PostgreSQL gratuito do [Neon](https://neon.tech):
+
+1. Crie um projeto no Neon (região `us-east-1`) e copie a connection
+   string do banco.
+2. Na Render, crie um **Blueprint** a partir deste repositório — o
+   `render.yaml` já define build, start, health check e as variáveis
+   (a `SECRET_KEY` é gerada automaticamente).
+3. Quando a Render pedir, cole a connection string do Neon na variável
+   `DATABASE_URL` (ela nunca vai para o código).
+4. Deploy feito: a cada push na `main`, a Render republica sozinha.
+
+> ⚠️ No plano gratuito, o serviço **hiberna após ~15 minutos sem uso**.
+> O primeiro acesso depois disso pode demorar cerca de 1 minuto para
+> "acordar" — os seguintes são rápidos.
+
 ## Roadmap
 
 - Cache de redirect com Redis (código → destino) para links muito acessados
