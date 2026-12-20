@@ -1,0 +1,30 @@
+services:
+  api:
+    build: .
+    ports:
+      - "8000:8000"
+    environment:
+      DATABASE_URL: postgresql://encurtador:${POSTGRES_PASSWORD:-encurtador}@db:5432/encurtador
+      SECRET_KEY: ${SECRET_KEY:-dev-only-change-me-in-production}
+      ACCESS_TOKEN_EXPIRE_MINUTES: "60"
+      LINK_CREATE_RATE_LIMIT_PER_MINUTE: "30"
+    depends_on:
+      db:
+        condition: service_healthy
+
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: encurtador
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-encurtador}
+      POSTGRES_DB: encurtador
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U encurtador -d encurtador"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+volumes:
+  postgres_data:

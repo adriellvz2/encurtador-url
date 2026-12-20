@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Encurtador de URL</title>
+  <link rel="stylesheet" href="/static/styles.css">
+</head>
+<body>
+  <header>
+    <h1>🔗 Encurtador de URL</h1>
+    <div id="user-area" class="hidden">
+      <span id="user-name"></span>
+      <button id="logout" type="button">Sair</button>
+    </div>
+  </header>
+
+  <main>
+    <section id="auth-section" class="card">
+      <h2>Entrar</h2>
+      <form id="login-form">
+        <label>E-mail <input type="email" id="login-email" required></label>
+        <label>Senha <input type="password" id="login-password" required></label>
+        <button type="submit">Entrar</button>
+      </form>
+      <h2>Criar conta</h2>
+      <form id="register-form">
+        <label>Nome <input type="text" id="register-name" required></label>
+        <label>E-mail <input type="email" id="register-email" required></label>
+        <label>Senha (mín. 8 caracteres)
+          <input type="password" id="register-password" minlength="8" required>
+        </label>
+        <button type="submit">Cadastrar</button>
+      </form>
+    </section>
+
+    <section id="app-section" class="hidden">
+      <div class="card">
+        <h2>Encurtar um link</h2>
+        <form id="shorten-form">
+          <label>URL de destino
+            <input type="url" id="url" placeholder="https://exemplo.com/pagina-bem-longa" required>
+          </label>
+          <div class="row">
+            <label>Alias personalizado (opcional)
+              <input type="text" id="alias" placeholder="meu-link" pattern="[A-Za-z0-9_-]{3,30}">
+            </label>
+            <label>Expira em (dias, opcional)
+              <input type="number" id="expires" min="1" max="365" placeholder="—">
+            </label>
+          </div>
+          <button type="submit">Encurtar</button>
+        </form>
+        <div id="result" class="hidden">
+          <p>Seu link curto:</p>
+          <div class="row">
+            <input type="text" id="short-url" readonly>
+            <button id="copy" type="button">Copiar</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Meus links</h2>
+        <ul id="links-list"></ul>
+        <p id="links-empty" class="hidden">Nenhum link ainda. Encurte o primeiro acima!</p>
+      </div>
+
+      <div id="stats-card" class="card hidden">
+        <h2 id="stats-title">Estatísticas</h2>
+        <p id="stats-summary"></p>
+        <div id="chart" aria-label="Cliques por dia nos últimos 7 dias"></div>
+      </div>
+    </section>
+
+    <p id="message" role="status"></p>
+  </main>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>
